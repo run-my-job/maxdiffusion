@@ -17,15 +17,7 @@
 
 name: Unit Test
 
-on:
-  pull_request:
-  push:
-    branches: [ "main" ]
-  workflow_dispatch:
-  schedule:
-    # Run the job every 12 hours
-    - cron:  '0 */12 * * *'
-
+on: push
 jobs:
   build:
     strategy:
@@ -33,24 +25,24 @@ jobs:
       matrix:
         tpu-type: ["v4-8"]
     name: "TPU test (${{ matrix.tpu-type }})"
-    runs-on: ["self-hosted", "tpu", "${{ matrix.tpu-type }}"]
+    runs-on: puzl-ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
-    - name: Install dependencies
-      run: |
-        pip install -e .
-        pip uninstall jax jaxlib libtpu-nightly libtpu -y
-        bash setup.sh MODE=stable
-        export PATH=$PATH:$HOME/.local/bin
-        pip install ruff
-        pip install isort
-        pip install pytest
-    - name: Analysing the code with ruff
-      run: |
-        ruff check .
-    - name: PyTest
-      run: | 
-        HF_HUB_CACHE=/mnt/disks/github-runner-disk/ HF_HOME=/mnt/disks/github-runner-disk/ python3 -m pytest -x
+      - uses: actions/checkout@v3
+      - name: Install dependencies
+        run: |
+          pip install -e .
+          pip uninstall jax jaxlib libtpu-nightly libtpu -y
+          bash setup.sh MODE=stable
+          export PATH=$PATH:$HOME/.local/bin
+          pip install ruff
+          pip install isort
+          pip install pytest
+      - name: Analysing the code with ruff
+        run: |
+          ruff check .
+      - name: PyTest
+        run: |
+          HF_HUB_CACHE=/mnt/disks/github-runner-disk/ HF_HOME=/mnt/disks/github-runner-disk/ python3 -m pytest -x
 #  add_pull_ready:
 #    if: github.ref != 'refs/heads/main'
 #    permissions:
